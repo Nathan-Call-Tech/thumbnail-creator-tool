@@ -1,0 +1,10 @@
+node_modules/
+dist/
+test-results/
+
+# Organisation-specific work never belongs in this public repository.
+# Projects, templates and styles carry embedded photos and logos.
+/private/
+*.thumbproj
+*.thumbtpl
+*.thumbstyle

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src data:">
+  <title>Thumbnail Creator Tool</title>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <input id="name" aria-label="Project name" maxlength="120" spellcheck="false">
+    <button data-command="new">New</button>
+    <button data-command="open">Open</button>
+    <button data-command="save">Save</button>
+    <span class="gap"></span>
+    <button data-command="undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button>
+    <button data-command="redo" aria-label="Redo" title="Redo (Ctrl+Y)">↷</button>
+    <span class="gap"></span>
+    <button data-command="saveTemplate">Save as template</button>
+    <select id="export-type" aria-label="Export format">
+      <option value="image/jpeg">JPEG (under 2 MB)</option>
+      <option value="image/png">PNG</option>
+    </select>
+    <button class="primary" data-command="export">Export thumbnail</button>
+  </header>
+  <main>
+    <aside id="gallery" aria-label="Templates">
+      <h2>Templates</h2>
+      <div id="templates"></div>
+      <button data-command="importTemplate">Import a template…</button>
+    </aside>
+    <section id="stage" aria-label="Preview">
+      <div id="frame">
+        <canvas id="canvas"></canvas>
+        <div id="guides"></div>
+        <div id="selection" hidden><i data-handle="nw"></i><i data-handle="ne"></i><i data-handle="sw"></i><i data-handle="se"></i></div>
+      </div>
+      <p id="hint">Drop a photo anywhere to use it as the profile photo. Click a layer to move or resize it.</p>
+    </section>
+    <aside id="panel">
+      <nav role="tablist">
+        <button role="tab" data-tab="content">Content</button>
+        <button role="tab" data-tab="style">Style</button>
+        <button role="tab" data-tab="layers">Layers</button>
+      </nav>
+      <div id="panel-body"></div>
+    </aside>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="ask"><form method="dialog">
+    <label for="ask-input"></label><input id="ask-input" maxlength="80" required>
+    <p id="ask-note"></p>
+    <div class="row"><button type="button" id="ask-cancel">Cancel</button><button class="primary" value="ok">Save</button></div>
+  </form></dialog>
+  <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

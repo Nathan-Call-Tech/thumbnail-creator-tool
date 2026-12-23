@@ -1,0 +1,57 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+      - name: Test the packaged app
+        run: npm run test:app
+        env:
+          TEST_APP: ${{ github.workspace }}\dist\win-unpacked\Thumbnail Creator Tool.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-app
+          path: dist/Thumbnail-Creator-Tool-*.exe
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-app
+          path: dist
+      - name: Publish this version if it is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -r .version package.json)"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag is already published"
+            exit 0
+          fi
+          (cd dist && sha256sum *.exe > SHA256SUMS.txt)
+          gh release create "$tag" dist/*.exe dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "Thumbnail Creator Tool $tag" --generate-notes
